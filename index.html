@@ -1,417 +1,1172 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
-<title>Away Game — Christian Parent’s Playbook</title>
-<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A1520">
+<title>IRREDUCIBLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #f8f9fa; font-family: 'DM Sans', system-ui, sans-serif; color: #1a1a1a; line-height: 1.6; }
-button { cursor: pointer; }
-.progress-bar { height: 10px; background: #e9ecef; border-radius: 9999px; overflow: hidden; }
-.progress-fill { height: 100%; transition: width 0.5s ease; }
-.team-card { background: #fff; border: 1px solid #dee2e6; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
-.delete-btn { background: #fee2e2; color: #ef4444; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; }
+:root {
+  --bg:      #0A1520;
+  --bg2:     #0F1D2C;
+  --card:    #142030;
+  --card2:   #1A2840;
+  --border:  #1E3050;
+  --yellow:  #F5C518;
+  --orange:  #E8763A;
+  --blue:    #4A9EFF;
+  --green:   #2ECC71;
+  --red:     #E74C3C;
+  --drive:   #E8763A;
+  --ability: #4A9EFF;
+  --humility:#2ECC71;
+  --text:    #E8E4DC;
+  --text2:   #7A8FA6;
+  --text3:   #3D5570;
+  --nav-h:   68px;
+  --radius:  16px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;overflow:hidden;}
+
+/* ── Screens ── */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;}
+.screen.active{display:flex;animation:sIn .28s ease;}
+.has-nav{height:calc(100% - var(--nav-h));}
+@keyframes sIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.screen-body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.screen-header{height:58px;display:flex;align-items:center;padding:0 18px;gap:10px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;}
+.screen-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--yellow);}
+.back-btn{background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;padding:6px;line-height:1;}
+.back-btn:active{color:var(--yellow);}
+
+/* ── Nav ── */
+#bottom-nav{height:var(--nav-h);display:none;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;}
+#bottom-nav.visible{display:flex;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--text3);cursor:pointer;padding:8px 0;font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;transition:color .2s;}
+.nav-icon{font-size:21px;line-height:1;}
+.nav-item.active{color:var(--yellow);}
+
+/* ── Buttons ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;cursor:pointer;transition:all .18s;letter-spacing:.4px;width:100%;}
+.btn-primary{background:var(--yellow);color:#0A1520;}
+.btn-primary:active{transform:scale(.97);background:#DDB010;}
+.btn-outline{background:transparent;color:var(--text);border:2px solid var(--border);}
+.btn-outline:active{transform:scale(.97);border-color:var(--yellow);}
+.btn-ghost{background:rgba(245,197,24,.08);color:var(--yellow);}
+.btn-danger{background:#E74C3C;color:#fff;}
+
+/* ── Cards ── */
+.card{background:var(--card);border-radius:var(--radius);padding:18px;border:1px solid var(--border);}
+.pad{padding:0 18px;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--card2);border:1px solid var(--border);color:var(--text);padding:11px 22px;border-radius:24px;font-size:14px;font-weight:700;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--bg2);border-radius:24px 24px 0 0;border-top:1px solid var(--border);padding:22px 18px 30px;width:100%;animation:sheetUp .28s ease;max-height:70vh;overflow-y:auto;}
+@keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--yellow);letter-spacing:2px;margin-bottom:10px;}
+.modal-body{font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:18px;}
+
+/* ══════════════════════════════════
+   SPLASH
+══════════════════════════════════ */
+#screen-splash{justify-content:center;align-items:center;background:var(--bg);}
+.splash-inner{display:flex;flex-direction:column;align-items:center;padding:30px 28px;text-align:center;width:100%;max-width:400px;}
+.splash-logo{font-family:'Bebas Neue',sans-serif;font-size:68px;line-height:.9;letter-spacing:5px;color:var(--yellow);animation:glow 3s ease infinite;margin-bottom:6px;}
+@keyframes glow{0%,100%{text-shadow:0 0 30px rgba(245,197,24,.25);}50%{text-shadow:0 0 60px rgba(245,197,24,.55),0 0 100px rgba(232,118,58,.2);}}
+.splash-sub{font-size:11px;color:var(--text3);letter-spacing:4px;text-transform:uppercase;margin-bottom:30px;}
+.word-pills{display:flex;gap:10px;justify-content:center;margin-bottom:28px;}
+.pill{padding:7px 16px;border-radius:20px;font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;}
+.pill.d{background:rgba(232,118,58,.12);color:var(--drive);border:1px solid rgba(232,118,58,.28);}
+.pill.a{background:rgba(74,158,255,.12);color:var(--ability);border:1px solid rgba(74,158,255,.28);}
+.pill.h{background:rgba(46,204,113,.12);color:var(--humility);border:1px solid rgba(46,204,113,.28);}
+.splash-quote{font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:8px;font-style:italic;}
+.splash-attr{font-size:11px;color:var(--text3);margin-bottom:30px;letter-spacing:.5px;}
+
+/* ══════════════════════════════════
+   HOME
+══════════════════════════════════ */
+.home-top{padding:18px 18px 0;}
+.home-greeting{font-size:13px;color:var(--text2);margin-bottom:3px;}
+.home-title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:4px;color:var(--yellow);line-height:1;}
+.fire-zone{padding:20px 18px 10px;display:flex;flex-direction:column;align-items:center;}
+.overall-num{font-family:'Bebas Neue',sans-serif;font-size:72px;line-height:1;color:var(--yellow);}
+.overall-lbl{font-size:12px;color:var(--text2);margin-bottom:10px;text-align:center;}
+.score-chip{font-family:'Bebas Neue',sans-serif;font-size:17px;background:var(--yellow);color:#0A1520;padding:4px 18px;border-radius:20px;margin-bottom:16px;letter-spacing:1px;}
+.trait-bars{padding:0 18px 6px;display:flex;flex-direction:column;gap:11px;}
+.bar-row{display:flex;flex-direction:column;gap:5px;}
+.bar-lbl{display:flex;justify-content:space-between;align-items:center;}
+.bar-name{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1.5px;}
+.bar-num{font-weight:900;font-size:14px;color:var(--text2);}
+.bar-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.16,1,.3,1);}
+.bar-fill.d{background:var(--drive);}
+.bar-fill.a{background:var(--ability);}
+.bar-fill.h{background:var(--humility);}
+.action-list{padding:14px 18px;display:flex;flex-direction:column;gap:9px;}
+.action-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .18s;}
+.action-row:active{transform:scale(.98);background:var(--card2);}
+.action-icon{font-size:26px;flex-shrink:0;}
+.action-text{flex:1;}
+.action-title{font-weight:900;font-size:14px;margin-bottom:2px;}
+.action-sub{font-size:11px;color:var(--text2);}
+.action-arrow{color:var(--text3);font-size:18px;}
+.spacer{height:20px;flex-shrink:0;}
+
+/* ══════════════════════════════════
+   ASSESSMENT
+══════════════════════════════════ */
+.assess-top{padding:18px 18px 0;flex-shrink:0;}
+.section-lbl{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:5px;}
+.section-name{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;margin-bottom:10px;}
+.prog-wrap{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:22px;}
+.prog-fill{height:100%;background:var(--yellow);border-radius:2px;transition:width .35s ease;}
+.q-zone{flex:1;padding:0 18px;display:flex;flex-direction:column;justify-content:center;}
+.q-num{font-size:11px;color:var(--text3);letter-spacing:1px;margin-bottom:14px;}
+.q-text{font-size:19px;font-weight:700;line-height:1.5;margin-bottom:28px;}
+.likert{display:flex;flex-direction:column;gap:9px;}
+.lo{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .18s;color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;text-align:left;}
+.lo:active{transform:scale(.98);}
+.lo.sel{border-color:var(--yellow);background:rgba(245,197,24,.08);color:var(--yellow);}
+.lo-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .18s;}
+.lo.sel .lo-dot{background:var(--yellow);border-color:var(--yellow);}
+.assess-foot{padding:14px 18px;flex-shrink:0;}
+
+/* ══════════════════════════════════
+   RESULTS
+══════════════════════════════════ */
+.results-hero{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);padding:28px 18px 20px;text-align:center;border-bottom:1px solid var(--border);}
+.results-lbl{font-size:11px;color:var(--text2);letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;}
+.results-num{font-family:'Bebas Neue',sans-serif;font-size:96px;line-height:.9;color:var(--yellow);text-shadow:0 0 40px rgba(245,197,24,.35);}
+.results-chip{display:inline-block;background:var(--yellow);color:#0A1520;font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:2px;padding:5px 20px;border-radius:20px;margin:10px 0 18px;}
+.arch-box{margin:14px 18px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;}
+.arch-lbl{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:5px;}
+.arch-name{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--yellow);letter-spacing:2px;margin-bottom:7px;}
+.arch-desc{font-size:13px;color:var(--text2);line-height:1.7;}
+.trait-card{margin:10px 18px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.tc-head{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.tc-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;}
+.tc-score{font-family:'Bebas Neue',sans-serif;font-size:32px;}
+.tc-bar{height:4px;background:var(--border);overflow:hidden;}
+.tc-feedback{padding:12px 16px 15px;font-size:13px;color:var(--text2);line-height:1.75;}
+.insight-box{margin:10px 18px 0;}
+.results-foot{padding:18px;}
+
+/* ══════════════════════════════════
+   CHECK-IN
+══════════════════════════════════ */
+.ci-body{padding:20px 18px;}
+.ci-intro{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:22px;}
+.slider-grp{margin-bottom:24px;}
+.slider-lbl{display:flex;justify-content:space-between;margin-bottom:9px;}
+.slider-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;}
+.slider-val{font-weight:900;font-size:16px;}
+.slider-hints{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px;}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--yellow);box-shadow:0 2px 8px rgba(0,0,0,.4);}
+.ci-note-lbl{font-size:12px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-bottom:7px;}
+textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;resize:none;outline:none;min-height:76px;transition:border-color .2s;}
+textarea:focus{border-color:var(--yellow);}
+
+/* ══════════════════════════════════
+   PLAN
+══════════════════════════════════ */
+.plan-hero{padding:22px 18px;border-bottom:1px solid var(--border);}
+.plan-focus-lbl{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:5px;}
+.plan-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:7px;}
+.plan-sub{font-size:13px;color:var(--text2);line-height:1.65;}
+.day-card{margin:10px 18px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;cursor:pointer;transition:all .18s;}
+.day-card:active{transform:scale(.98);}
+.day-card.done{border-color:var(--green);background:rgba(46,204,113,.05);}
+.day-head{display:flex;align-items:center;gap:11px;margin-bottom:7px;}
+.day-num{width:30px;height:30px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--text2);flex-shrink:0;}
+.day-card.done .day-num{background:var(--green);color:#0A1520;}
+.day-label{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;flex:1;}
+.day-check{font-size:18px;color:var(--green);}
+.day-task{font-size:13px;color:var(--text2);line-height:1.65;padding-left:41px;}
+
+/* ══════════════════════════════════
+   PROGRESS
+══════════════════════════════════ */
+.charts-wrap{padding:18px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:14px;}
+.chart-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1.5px;color:var(--yellow);margin-bottom:12px;}
+
+/* ══════════════════════════════════
+   JOURNAL
+══════════════════════════════════ */
+.journal-wrap{padding:18px;}
+.journal-header{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px;}
+.prompt-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;margin-bottom:10px;cursor:pointer;transition:all .18s;}
+.prompt-card:active{background:var(--card2);}
+.prompt-trait{font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;}
+.prompt-text{font-size:14px;color:var(--text);font-weight:700;line-height:1.6;margin-bottom:8px;}
+.prompt-hint{font-size:12px;color:var(--text3);}
+.journal-ta{display:none;margin-top:10px;}
+.journal-ta.open{display:block;}
+
+/* ══════════════════════════════════
+   MOMENTS
+══════════════════════════════════ */
+.moments-wrap{padding:18px;}
+.moment-card{border-left:4px solid var(--yellow);border-radius:0 var(--radius) var(--radius) 0;background:var(--card);padding:15px 16px;margin-bottom:10px;}
+.moment-quote{font-size:15px;font-style:italic;color:var(--text);line-height:1.75;margin-bottom:9px;}
+.moment-src{font-size:11px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;}
+.moment-tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:7px;}
+
+/* ══════════════════════════════════
+   SETTINGS
+══════════════════════════════════ */
+.settings-wrap{padding:18px;}
+.settings-section-lbl{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:4px 0 8px;}
+.settings-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:8px;transition:all .18s;}
+.settings-row:active{transform:scale(.98);}
+.sr-text{font-weight:700;font-size:14px;}
+.sr-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.sr-arrow{color:var(--text3);font-size:18px;}
+.about-card{font-size:13px;color:var(--text2);line-height:1.8;}
+
+/* ══════════════════════════════════
+   Empty State
+══════════════════════════════════ */
+.empty-state{text-align:center;padding:40px 18px;color:var(--text3);}
+.empty-icon{font-size:44px;margin-bottom:14px;}
+.empty-title{font-size:15px;font-weight:700;color:var(--text2);margin-bottom:7px;}
+.empty-body{font-size:13px;line-height:1.7;margin-bottom:20px;}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel" data-presets="react">
-const { useState } = React;
+<div id="app">
 
-// ─── STORAGE ──────────────────────────────────────────────────────────────────
-function load(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } }
-function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
-let _c = Date.now();
-function uid() { return "x" + (++_c).toString(36); }
+<!-- ════════════════════════════════
+     SPLASH
+════════════════════════════════ -->
+<div id="screen-splash" class="screen active">
+  <div class="screen-body" style="display:flex;align-items:center;justify-content:center;">
+    <div class="splash-inner">
+      <div class="splash-logo">IRREDUCIBLE</div>
+      <div class="splash-sub">The 3 Legs of Success</div>
 
-// ─── COLORS ───────────────────────────────────────────────────────────────────
-const C = {
-  bg0: "#f8f9fa", bg1: "#ffffff", bg2: "#f1f3f5", bg3: "#e9ecef",
-  border: "#dee2e6", borderHi: "#ff8c00",
-  text: "#1a1a1a", textSub: "#495057", textMuted: "#6c757d",
-  orange: "#ff8c00", green: "#00b36b"
-};
+      <svg viewBox="0 0 200 175" width="200" height="175" style="margin-bottom:24px;overflow:visible;">
+        <!-- Fire triangle: Drive=left, Ability=right, Humility=top -->
+        <polygon points="100,12 188,155 12,155" fill="rgba(245,197,24,.04)" stroke="none"/>
+        <!-- Left side: Drive -->
+        <line x1="100" y1="12" x2="12" y2="155" stroke="#E8763A" stroke-width="6" stroke-linecap="round"/>
+        <!-- Right side: Ability -->
+        <line x1="100" y1="12" x2="188" y2="155" stroke="#4A9EFF" stroke-width="6" stroke-linecap="round"/>
+        <!-- Bottom side: Humility -->
+        <line x1="12" y1="155" x2="188" y2="155" stroke="#2ECC71" stroke-width="6" stroke-linecap="round"/>
+        <!-- Corner dots -->
+        <circle cx="100" cy="12" r="5" fill="#F5C518"/>
+        <circle cx="12" cy="155" r="5" fill="#E8763A"/>
+        <circle cx="188" cy="155" r="5" fill="#4A9EFF"/>
+        <!-- Flame in center -->
+        <text x="100" y="102" font-size="32" text-anchor="middle" dominant-baseline="middle">🔥</text>
+        <!-- Labels -->
+        <text x="46" y="94" font-family="Bebas Neue,sans-serif" font-size="11" fill="#E8763A" text-anchor="middle" transform="rotate(-60,46,94)">DRIVE</text>
+        <text x="155" y="94" font-family="Bebas Neue,sans-serif" font-size="11" fill="#4A9EFF" text-anchor="middle" transform="rotate(60,155,94)">ABILITY</text>
+        <text x="100" y="168" font-family="Bebas Neue,sans-serif" font-size="11" fill="#2ECC71" text-anchor="middle">HUMILITY</text>
+      </svg>
 
-// ─── VIRTUES (Complete) ───────────────────────────────────────────────────────
-const VIRTUES = {
-  L: { key:"L", label:"Love", icon:"❤️", tagline:"Others-first in a me-first culture", color:"#ff4d4d", bg:"#fff0f0", border:"#ff8c00",
-       scoreMeaning: "0=Never • 1=Rarely • 2=Sometimes • 3=Consistently puts others first",
-       strong: ["Celebrates teammates' success", "Shows genuine kindness", "Puts team above self"],
-       weak:   ["Selfish on and off the field", "Dismisses or ignores teammates", "Only cheers for own highlights"],
-       develop: ["After each game, name one teammate who helped you win", "Do one act of encouragement before you leave the field", "Pray: 'Lord, help me love my teammates the way You love me'"] },
-  P: { key:"P", label:"Peace", icon:"☮️", tagline:"Calm anchored in Christ", color:"#00b36b", bg:"#f0fff4", border:"#ff8c00",
-       scoreMeaning: "0=Constant anxiety • 1=Occasional calm • 2=Usually calm • 3=Peace that guards the heart",
-       strong: ["Stays composed under pressure", "Calms teammates in tense moments", "Bounces back quickly from mistakes"],
-       weak:   ["Anxious or panicked when things go wrong", "Spreads tension to teammates", "Dwells on errors during play"],
-       develop: ["Practice three slow breaths before any big moment", "Write down one worry this week and give it to God in prayer", "Memorize Phil. 4:7 — let it anchor your pregame routine"] },
-  S: { key:"S", label:"Self-Control", icon:"🛡️", tagline:"Responding instead of reacting", color:"#0077cc", bg:"#f0f8ff", border:"#ff8c00",
-       scoreMeaning: "0=Frequent outbursts • 1=Improving • 2=Usually controlled • 3=Strong self-discipline",
-       strong: ["Responds to bad calls without blowing up", "Keeps emotions in check under provocation", "Leads by example in discipline"],
-       weak:   ["Frequent outbursts or meltdowns", "Argues with officials or coaches", "Lets frustration hurt performance"],
-       develop: ["Identify your #1 trigger — name it, then make a plan for it", "After a bad call, count to 5 before you react", "Ask a trusted teammate to hold you accountable this week"] },
-  G: { key:"G", label:"Gentleness", icon:"🌿", tagline:"Strength under control", color:"#9c4dff", bg:"#f8f0ff", border:"#ff8c00",
-       scoreMeaning: "0=Often harsh • 1=Sometimes gentle • 2=Usually gentle • 3=Strength under control",
-       strong: ["Encourages struggling teammates", "Competes hard without being cruel", "Uses words that build up, not tear down"],
-       weak:   ["Often harsh or cutting with words", "Intimidates or belittles others", "Confuses meanness with toughness"],
-       develop: ["Before criticizing a teammate, ask: 'Is this kind AND true?'", "Find one struggling player this week and intentionally encourage them", "Journal: where did strength AND gentleness show up together today?"] },
-  H: { key:"H", label:"Humility", icon:"🙏", tagline:"Playing from identity, not for identity", color:"#ff8c00", bg:"#fff8f0", border:"#ff8c00",
-       scoreMeaning: "0=Very prideful • 1=Occasional humility • 2=Growing humility • 3=Consistently humble",
-       strong: ["Credits teammates and coaches for success", "Accepts coaching without defensiveness", "Secure enough to celebrate others"],
-       weak:   ["Takes credit, deflects blame", "Gets defensive when corrected", "Needs to be the star"],
-       develop: ["After your next win, publicly credit two specific teammates", "When corrected by a coach, respond: 'Thank you, I'll work on that'", "Ask yourself: 'Am I playing TO prove something or FROM knowing who I am?'"] },
-  Gr: { key:"Gr", label:"Gratitude", icon:"🙌", tagline:"Thankful in all circumstances", color:"#ffaa00", bg:"#fffdf0", border:"#ff8c00",
-       scoreMeaning: "0=Very entitled • 1=Occasional thanks • 2=Usually grateful • 3=Thankful in all circumstances",
-       strong: ["Thanks coaches, officials, and opponents", "Grateful for the opportunity to compete", "Positive attitude win or lose"],
-       weak:   ["Entitled attitude about playing time or roles", "Rarely thanks others", "Complains about conditions, calls, or teammates"],
-       develop: ["Start every practice with one thing you're grateful for about this team", "Write a one-line thank-you to a coach or teammate this week", "After a loss, find three genuine things to be thankful for before you leave"] },
-  J: { key:"J", label:"Joy", icon:"🎉", tagline:"Delight that outlasts the score", color:"#ff6600", bg:"#fff4f0", border:"#ff8c00",
-       scoreMeaning: "0=Joy is gone • 1=Rare joy • 2=Usually joyful • 3=Consistent delight",
-       strong: ["Genuine enjoyment of the game", "Joy that doesn't depend on the scoreboard", "Lifts the energy of those around them"],
-       weak:   ["Only happy when winning", "Drains team energy with negativity", "Has lost the love of the game"],
-       develop: ["Recall why you first fell in love with this sport — write it down", "Find one moment in each practice to just enjoy the game", "Remind yourself: the scoreboard is temporary, but who you're becoming is not"] }
-};
+      <div class="word-pills">
+        <span class="pill d">Drive</span>
+        <span class="pill a">Ability</span>
+        <span class="pill h">Humility</span>
+      </div>
 
-const SCORE_LABELS = ["Missing", "Emerging", "Developing", "Strong"];
+      <p class="splash-quote">"Hey — I didn't write this because I have these things figured out. I wrote it because I kept seeing the same patterns. This is the mirror I talked about. Be brutally honest. I'll try to be too."</p>
+      <p class="splash-attr">— Danny Cancino · Firefighter · Coach · Taco Enthusiast</p>
 
-// ─── HELPERS ──────────────────────────────────────────────────────────────────
-function getCombo(scores) {
-  const strong = Object.values(scores).filter(v => v === 3).length;
-  const developing = Object.values(scores).filter(v => v >= 2).length;
-  const avg = (Object.values(scores).reduce((a,b) => a + b, 0) / 7).toFixed(1);
+      <button class="btn btn-primary" onclick="APP.init()" style="max-width:280px;">🔥 Start Assessment</button>
+      <button class="btn btn-ghost" onclick="APP.goHome()" style="max-width:280px;margin-top:10px;font-size:13px;padding:11px;">I've done this before → Home</button>
+    </div>
+  </div>
+</div>
 
-  if (strong >= 5) return { label: "Kingdom Competitor", icon: "🏆", desc: `Avg ${avg}/3`, color: C.orange, progress: 95 };
-  if (developing >= 6) return { label: "Strong Disciple", icon: "🌟", desc: `Avg ${avg}/3`, color: C.green, progress: 85 };
-  return { label: "Developing Disciple", icon: "🌱", desc: `Avg ${avg}/3`, color: "#fd7e14", progress: Math.round(developing / 7 * 100) };
-}
+<!-- ════════════════════════════════
+     HOME
+════════════════════════════════ -->
+<div id="screen-home" class="screen has-nav">
+  <div class="screen-body">
+    <div class="home-top">
+      <div class="home-greeting" id="home-greeting">Hey there —</div>
+      <div class="home-title">IRREDUCIBLE</div>
+    </div>
 
-function calculateTeamProgress(athletes) {
-  if (athletes.length === 0) return { avgScore: "0.0", strongPercent: 0, totalAthletes: 0 };
-  let totalScore = 0, totalStrong = 0;
-  const totalVirtues = athletes.length * 7;
+    <div class="fire-zone">
+      <div id="fire-wrap" style="width:210px;height:185px;margin:0 auto 10px;"></div>
+      <div class="overall-num" id="home-overall">--</div>
+      <div class="overall-lbl">Overall Coachability Score</div>
+      <div class="score-chip" id="home-chip">Take Assessment First</div>
+    </div>
 
-  athletes.forEach(a => {
-    const scores = Object.values(a.scores || {});
-    totalScore += scores.reduce((a,b) => a + b, 0);
-    totalStrong += scores.filter(v => v === 3).length;
-  });
-
-  const avgScore = (totalScore / totalVirtues).toFixed(1);
-  const strongPercent = Math.round((totalStrong / totalVirtues) * 100);
-
-  return { avgScore, strongPercent, totalAthletes: athletes.length };
-}
-
-// ─── MODALS ───────────────────────────────────────────────────────────────────
-function Modal({title, onClose, children}) {
-  return (
-    <div style={{position:"fixed", inset:0, background:"rgba(0,0,0,0.75)", zIndex:500, display:"flex", alignItems:"center", justifyContent:"center"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
-      <div style={{background:"#fff", borderRadius:16, width:"92%", maxWidth:720, maxHeight:"92vh", overflow:"hidden", boxShadow:"0 25px 70px rgba(0,0,0,0.25)"}}>
-        <div style={{padding:"18px 24px", borderBottom:"1px solid #dee2e6", display:"flex", justifyContent:"space-between", alignItems:"center"}}>
-          <span style={{fontSize:21, fontWeight:800, color:C.orange}}>{title}</span>
-          <button onClick={onClose} style={{fontSize:24, background:"none", border:"none", color:"#666"}}>✕</button>
-        </div>
-        <div style={{padding:24, overflowY:"auto", maxHeight:"78vh"}}>{children}</div>
+    <div class="trait-bars">
+      <div class="bar-row">
+        <div class="bar-lbl"><span class="bar-name" style="color:var(--drive);">DRIVE</span><span class="bar-num" id="bn-drive">--</span></div>
+        <div class="bar-track"><div class="bar-fill d" id="bf-drive" style="width:0%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span class="bar-name" style="color:var(--ability);">ABILITY</span><span class="bar-num" id="bn-ability">--</span></div>
+        <div class="bar-track"><div class="bar-fill a" id="bf-ability" style="width:0%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span class="bar-name" style="color:var(--humility);">HUMILITY</span><span class="bar-num" id="bn-humility">--</span></div>
+        <div class="bar-track"><div class="bar-fill h" id="bf-humility" style="width:0%"></div></div>
       </div>
     </div>
-  );
-}
 
-function ConfirmDelete({name, onConfirm, onCancel}) {
-  return (
-    <Modal title="Delete Athlete" onClose={onCancel}>
-      <p style={{fontSize:16, marginBottom:24}}>Are you sure you want to permanently delete <strong>{name}</strong>?</p>
-      <p style={{color:"#ef4444", marginBottom:24}}>This cannot be undone.</p>
-      <div style={{display:"flex", gap:12, justifyContent:"flex-end"}}>
-        <button onClick={onCancel} style={{padding:"12px 24px", border:"none", background:"#ddd", borderRadius:10}}>Cancel</button>
-        <button onClick={onConfirm} style={{padding:"12px 28px", border:"none", background:"#ef4444", color:"#fff", borderRadius:10, fontWeight:700}}>Yes, Delete</button>
+    <div class="action-list">
+      <div class="action-row" onclick="APP.startAssessment()">
+        <div class="action-icon">📋</div><div class="action-text"><div class="action-title">Full Assessment</div><div class="action-sub">30 questions · ~5 min · Be honest</div></div><div class="action-arrow">›</div>
       </div>
-    </Modal>
-  );
-}
-
-// ─── EDIT MODAL ───────────────────────────────────────────────────────────────
-function EditModal({person, onSave, onClose}) {
-  const [data, setData] = useState({...person, notes: person.notes || ""});
-
-  const updateScore = (key, value) => setData(prev => ({...prev, scores: {...prev.scores, [key]: Number(value)}}));
-
-  return (
-    <Modal title={data.id ? "Edit Athlete" : "Add New Athlete"} onClose={onClose}>
-      <input placeholder="Athlete Name *" value={data.name||""} onChange={e=>setData({...data,name:e.target.value})} style={{width:"100%", padding:14, fontSize:17, border:`2px solid ${C.border}`, borderRadius:10, marginBottom:12}} />
-      <input placeholder="Role / Team (optional)" value={data.role||""} onChange={e=>setData({...data,role:e.target.value})} style={{width:"100%", padding:14, fontSize:17, border:`2px solid ${C.border}`, borderRadius:10, marginBottom:20}} />
-
-      <div style={{marginBottom:20}}>
-        <div style={{fontWeight:700, color:C.orange, marginBottom:12}}>Score Each Virtue (0–3)</div>
-        {Object.values(VIRTUES).map(t => (
-          <div key={t.key} style={{marginBottom:16, padding:16, background:"#fff", border:`1px solid ${t.border}`, borderRadius:12}}>
-            <div style={{display:"flex", alignItems:"center", gap:12, marginBottom:8}}>
-              <span style={{fontSize:28}}>{t.icon}</span>
-              <div style={{flex:1, fontWeight:700, color:t.color}}>{t.label}</div>
-            </div>
-            <div style={{fontSize:13, color:"#555", marginBottom:10}}>{t.scoreMeaning}</div>
-            <div style={{display:"flex", gap:6}}>
-              {[0,1,2,3].map(n => (
-                <button key={n} onClick={()=>updateScore(t.key,n)} style={{flex:1, padding:"10px", borderRadius:8, background: data.scores[t.key]===n ? C.orange : "#f1f3f5", color: data.scores[t.key]===n ? "#fff" : "#333", fontWeight:700}}>
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div class="action-row" onclick="APP.navigate('screen-checkin')">
+        <div class="action-icon">⚡</div><div class="action-text"><div class="action-title">Daily Check-in</div><div class="action-sub">60-second pulse · 3 sliders</div></div><div class="action-arrow">›</div>
       </div>
-
-      <div style={{marginBottom:20}}>
-        <div style={{fontWeight:700, marginBottom:8}}>Notes / Observations / Prayers</div>
-        <textarea value={data.notes} onChange={e=>setData({...data, notes:e.target.value})} placeholder="Key moments, growth areas, specific prayers..." style={{width:"100%", height:130, padding:14, border:`2px solid ${C.border}`, borderRadius:10, resize:"vertical"}} />
+      <div class="action-row" onclick="APP.navigate('screen-plan')">
+        <div class="action-icon">🗓️</div><div class="action-text"><div class="action-title">7-Day Action Plan</div><div class="action-sub">Micro-habits for your weakest leg</div></div><div class="action-arrow">›</div>
       </div>
-
-      <div style={{display:"flex", gap:12, justifyContent:"flex-end"}}>
-        <button onClick={onClose} style={{padding:"12px 24px", border:"none", background:"#ddd", borderRadius:10}}>Cancel</button>
-        <button onClick={()=>onSave(data)} style={{padding:"12px 32px", border:"none", background:C.orange, color:"#fff", borderRadius:10, fontWeight:700}} disabled={!data.name?.trim()}>💾 Save Changes</button>
+      <div class="action-row" onclick="APP.navigate('screen-progress')">
+        <div class="action-icon">📈</div><div class="action-text"><div class="action-title">Progress History</div><div class="action-sub">See how far you've come</div></div><div class="action-arrow">›</div>
       </div>
-    </Modal>
-  );
-}
-
-// ─── PERSON DETAIL ────────────────────────────────────────────────────────────
-function PersonDetail({person, onClose, onEdit}) {
-  const [tab, setTab] = useState("assess");
-  const combo = getCombo(person.scores);
-
-  return (
-    <Modal title={person.name} onClose={onClose}>
-      <div style={{display:"flex", justifyContent:"space-between", marginBottom:20}}>
-        <div>
-          <div style={{fontSize:52}}>{combo.icon}</div>
-          <div style={{fontSize:24, fontWeight:800, color:combo.color}}>{combo.label}</div>
-        </div>
-        <button onClick={()=>{ onEdit(person); onClose(); }} style={{background:C.orange, color:"#fff", border:"none", padding:"10px 22px", borderRadius:10, fontWeight:700}}>✏ Edit</button>
+      <div class="action-row" onclick="APP.navigate('screen-journal')">
+        <div class="action-icon">📓</div><div class="action-text"><div class="action-title">Journal</div><div class="action-sub">Reflect with book-inspired prompts</div></div><div class="action-arrow">›</div>
       </div>
-
-      <div style={{marginBottom:24}}>
-        <div style={{display:"flex", justifyContent:"space-between", fontSize:14, marginBottom:8}}>
-          <span>Character Progress</span>
-          <span>{combo.progress}%</span>
-        </div>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{width: `${combo.progress}%`, background: combo.progress > 80 ? "linear-gradient(90deg,#00b36b,#34d399)" : combo.progress > 50 ? "linear-gradient(90deg,#ff8c00,#ffaa00)" : "#dc3545"}} />
-        </div>
-        <div style={{fontSize:13, color:C.textMuted, marginTop:6}}>
-          Last updated: {person.lastUpdated ? new Date(person.lastUpdated).toLocaleDateString() : "Never"}
-        </div>
+      <div class="action-row" onclick="APP.navigate('screen-moments')">
+        <div class="action-icon">💬</div><div class="action-text"><div class="action-title">Book Moments</div><div class="action-sub">Key lines from the book</div></div><div class="action-arrow">›</div>
       </div>
-
-      <div style={{display:"flex", borderBottom:"3px solid #ff8c00", marginBottom:20}}>
-        {["assess","develop","notes"].map(t => (
-          <button key={t} onClick={()=>setTab(t)} style={{flex:1, padding:"14px", fontWeight:700, background:tab===t?C.orange:"#f1f3f5", color:tab===t?"#fff":"#333", border:"none"}}>
-            {t==="assess"?"📊 Profile":t==="develop"?"🛠 Develop":"📝 Notes"}
-          </button>
-        ))}
-      </div>
-
-      {tab==="assess" && Object.entries(person.scores).map(([k,v]) => {
-        const t = VIRTUES[k];
-        const showHas = v >= 2;
-        return (
-          <div key={k} style={{marginBottom:20, background:"#fff", border:`2px solid ${t.border}`, borderRadius:14, overflow:"hidden"}}>
-            <div style={{background:t.bg, padding:"16px 20px", display:"flex", alignItems:"center", gap:16}}>
-              <span style={{fontSize:42}}>{t.icon}</span>
-              <div style={{flex:1}}><div style={{fontSize:21, fontWeight:800, color:t.color}}>{t.label}</div></div>
-              <span style={{fontSize:18, fontWeight:700}}>{v}/3</span>
-            </div>
-            <div style={{padding:"20px"}}>
-              {(showHas ? t.strong : t.weak).map((s,i) => (
-                <div key={i} style={{marginBottom:6}}>{showHas?"→":"–"} {s}</div>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-
-      {tab==="develop" && (
-        <div>
-          {Object.entries(person.scores).map(([k,v]) => {
-            const t = VIRTUES[k];
-            return (
-              <div key={k} style={{marginBottom:20, background:"#fff", border:`2px solid ${t.border}`, borderRadius:14, overflow:"hidden"}}>
-                <div style={{background:t.bg, padding:"14px 20px", display:"flex", alignItems:"center", gap:12}}>
-                  <span style={{fontSize:28}}>{t.icon}</span>
-                  <div style={{fontSize:18, fontWeight:800, color:t.color, flex:1}}>{t.label}</div>
-                  <span style={{fontSize:14, color:C.textMuted, background:"#fff", padding:"4px 10px", borderRadius:20, fontWeight:700}}>{SCORE_LABELS[v]}</span>
-                </div>
-                <div style={{padding:"16px 20px"}}>
-                  {t.develop.map((step,i) => (
-                    <div key={i} style={{display:"flex", gap:12, marginBottom:10, alignItems:"flex-start"}}>
-                      <span style={{background:C.orange, color:"#fff", borderRadius:"50%", width:22, height:22, display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, flexShrink:0}}>{i+1}</span>
-                      <span style={{fontSize:14, color:C.text, lineHeight:1.5}}>{step}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {tab==="notes" && (
-        <div style={{background:"#fff", border:`1px solid ${C.border}`, borderRadius:12, padding:24, minHeight:200, whiteSpace:"pre-wrap", fontSize:15}}>
-          {person.notes || "No notes added yet."}
-        </div>
-      )}
-    </Modal>
-  );
-}
-
-const BLANK_ATHLETE = { id:"", name:"", role:"", notes:"", scores:{L:1,P:1,S:1,G:1,H:1,Gr:1,J:1}, lastUpdated: null };
-
-// ─── MAIN APP ─────────────────────────────────────────────────────────────────
-function App() {
-  const [tab, setTab] = useState("athletes");
-  const [athletes, setAthletes] = useState(() => load("awaygame_athletes_v1", []));
-  const [editing, setEditing] = useState(null);
-  const [viewing, setViewing] = useState(null);
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
-
-  function saveAthlete(p) {
-    const updated = {...p, id: p.id || uid(), lastUpdated: Date.now()};
-    const next = p.id ? athletes.map(x => x.id === p.id ? updated : x) : [...athletes, updated];
-    setAthletes(next);
-    save("awaygame_athletes_v1", next);
-    setEditing(null);
-  }
-
-  function deleteAthlete(id) {
-    const next = athletes.filter(a => a.id !== id);
-    setAthletes(next);
-    save("awaygame_athletes_v1", next);
-    setDeleteConfirm(null);
-    if (viewing && viewing.id === id) setViewing(null);
-  }
-
-  const teamStats = calculateTeamProgress(athletes);
-
-  return (
-    <div style={{minHeight:"100vh", background:"#f8f9fa"}}>
-      {/* HEADER */}
-      <div style={{background:"#fff", borderBottom:"4px solid #ff8c00", padding:"0 24px", height:76, display:"flex", alignItems:"center", justifyContent:"space-between", boxShadow:"0 3px 12px rgba(0,0,0,0.1)"}}>
-        <div>
-          <div style={{fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:32, letterSpacing:1.5, color:C.orange}}>AWAY GAME</div>
-          <div style={{fontSize:13, color:"#555"}}>Christian Parent’s Playbook</div>
-        </div>
-        <div style={{display:"flex", gap:8}}>
-          <button onClick={()=>setTab("athletes")} style={{padding:"10px 22px", borderRadius:10, background:tab==="athletes"?C.orange:"#fff", color:tab==="athletes"?"#fff":"#333", fontWeight:700, border:"2px solid #ff8c00"}}>👥 My Athletes</button>
-          <button onClick={()=>setTab("playbook")} style={{padding:"10px 22px", borderRadius:10, background:tab==="playbook"?C.orange:"#fff", color:tab==="playbook"?"#fff":"#333", fontWeight:700, border:"2px solid #ff8c00"}}>📖 The Playbook</button>
-        </div>
-      </div>
-
-      {tab === "athletes" && (
-        <div style={{padding:24}}>
-          {/* TEAM PROGRESS DASHBOARD */}
-          {athletes.length > 0 && (
-            <div className="team-card" style={{marginBottom:32}}>
-              <div style={{fontSize:20, fontWeight:800, marginBottom:16, color:C.orange}}>Team Progress Overview</div>
-              <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(180px, 1fr))", gap:20}}>
-                <div>
-                  <div style={{fontSize:13, color:C.textMuted}}>Team Average Score</div>
-                  <div style={{fontSize:32, fontWeight:800, color:C.orange}}>{teamStats.avgScore}</div>
-                  <div style={{fontSize:13}}>out of 3.0</div>
-                </div>
-                <div>
-                  <div style={{fontSize:13, color:C.textMuted}}>Strong Virtues</div>
-                  <div style={{fontSize:32, fontWeight:800, color: teamStats.strongPercent > 70 ? C.green : C.orange}}>{teamStats.strongPercent}%</div>
-                </div>
-                <div>
-                  <div style={{fontSize:13, color:C.textMuted}}>Athletes Tracked</div>
-                  <div style={{fontSize:32, fontWeight:800}}>{teamStats.totalAthletes}</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:28}}>
-            <h1 style={{fontSize:28, fontWeight:800}}>My Athletes</h1>
-            <button onClick={()=>setEditing(BLANK_ATHLETE)} style={{background:C.orange, color:"#fff", border:"none", padding:"12px 28px", borderRadius:12, fontWeight:700}}>＋ Add Athlete</button>
-          </div>
-
-          {athletes.length === 0 ? (
-            <div style={{textAlign:"center", padding:"120px 20px", color:"#666"}}>
-              <div style={{fontSize:80}}>⚽️🏀🏈</div>
-              <div style={{fontSize:24, margin:"20px 0"}}>Start building your team’s character</div>
-              <button onClick={()=>setEditing(BLANK_ATHLETE)} style={{background:C.orange, color:"#fff", padding:"14px 36px", borderRadius:12, fontSize:17, fontWeight:700}}>Add Your First Athlete</button>
-            </div>
-          ) : (
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(310px, 1fr))", gap:20}}>
-              {athletes.map(p => {
-                const combo = getCombo(p.scores);
-                return (
-                  <div key={p.id} style={{background:"#fff", border:`1px solid ${C.border}`, borderRadius:16, padding:22, boxShadow:"0 6px 20px rgba(0,0,0,0.07)", position:"relative"}}>
-                    <button 
-                      onClick={(e)=>{e.stopPropagation(); setDeleteConfirm(p);}} 
-                      className="delete-btn" 
-                      style={{position:"absolute", top:12, right:12}}
-                    >
-                      🗑
-                    </button>
-                    
-                    <div onClick={()=>setViewing(p)} style={{cursor:"pointer"}}>
-                      <div style={{fontSize:22, fontWeight:800, marginBottom:8}}>{p.name}</div>
-                      {p.role && <div style={{color:C.textSub, marginBottom:12}}>{p.role}</div>}
-                      
-                      <div style={{display:"flex", gap:8, flexWrap:"wrap", marginBottom:16}}>
-                        {Object.entries(p.scores).map(([k,v]) => (
-                          <div key={k} style={{background:VIRTUES[k].bg, padding:"6px 10px", borderRadius:8, fontSize:14}}>{VIRTUES[k].icon} {v}</div>
-                        ))}
-                      </div>
-
-                      <div style={{marginBottom:12}}>
-                        <div className="progress-bar">
-                          <div className="progress-fill" style={{width: `${combo.progress}%`, background: combo.progress > 80 ? "linear-gradient(90deg,#00b36b,#34d399)" : combo.progress > 50 ? "linear-gradient(90deg,#ff8c00,#ffaa00)" : "#dc3545"}} />
-                        </div>
-                      </div>
-
-                      <div style={{fontSize:13, color:C.textMuted}}>Last updated: {p.lastUpdated ? new Date(p.lastUpdated).toLocaleDateString() : "Never"}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === "playbook" && (
-        <div style={{padding:24, maxWidth:820, margin:"0 auto"}}>
-          <h2 style={{color:C.orange, marginBottom:8}}>The Seven Virtues</h2>
-          <p style={{color:C.textSub, marginBottom:32}}>Fruit of the Spirit applied to youth sports.</p>
-          {Object.values(VIRTUES).map(t => (
-            <div key={t.key} style={{marginBottom:24, background:"#fff", border:`1px solid ${t.border}`, borderRadius:16, padding:24}}>
-              <div style={{display:"flex", alignItems:"center", gap:16}}>
-                <span style={{fontSize:48}}>{t.icon}</span>
-                <div>
-                  <div style={{fontSize:22, fontWeight:800, color:t.color}}>{t.label}</div>
-                  <div style={{color:C.textSub}}>"{t.tagline}"</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {editing && <EditModal person={editing} onSave={saveAthlete} onClose={()=>setEditing(null)} />}
-      {viewing && <PersonDetail person={viewing} onClose={()=>setViewing(null)} onEdit={p=>{setViewing(null); setEditing(p);}} />}
-      {deleteConfirm && <ConfirmDelete name={deleteConfirm.name} onConfirm={()=>deleteAthlete(deleteConfirm.id)} onCancel={()=>setDeleteConfirm(null)} />}
+      <div class="spacer"></div>
     </div>
-  );
-}
+  </div>
+</div>
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(React.createElement(App));
+<!-- ════════════════════════════════
+     ASSESSMENT
+════════════════════════════════ -->
+<div id="screen-assessment" class="screen">
+  <div class="assess-top">
+    <div class="section-lbl" id="sect-lbl">Section 1 of 3</div>
+    <div class="section-name" id="sect-name">DRIVE</div>
+    <div class="prog-wrap"><div class="prog-fill" id="a-prog" style="width:0%"></div></div>
+  </div>
+  <div class="q-zone">
+    <div class="q-num" id="q-num">Question 1 of 30</div>
+    <div class="q-text" id="q-text">Loading...</div>
+    <div class="likert" id="likert"></div>
+  </div>
+  <div class="assess-foot">
+    <button class="btn btn-primary" id="next-btn" onclick="APP.nextQuestion()" disabled>Next →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     RESULTS
+════════════════════════════════ -->
+<div id="screen-results" class="screen has-nav">
+  <div class="screen-body">
+    <div class="results-hero">
+      <div class="results-lbl">Your Coachability Score</div>
+      <div class="results-num" id="r-overall">--</div>
+      <div class="results-chip" id="r-chip">...</div>
+    </div>
+    <div class="arch-box">
+      <div class="arch-lbl">Your Archetype</div>
+      <div class="arch-name" id="arch-name">...</div>
+      <div class="arch-desc" id="arch-desc">...</div>
+    </div>
+    <div id="trait-cards"></div>
+    <div class="insight-box">
+      <div class="card" style="margin:10px 18px 0;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:7px;">Danny's Take</div>
+        <div id="r-insight" style="font-size:13px;color:var(--text2);line-height:1.8;font-style:italic;"></div>
+      </div>
+    </div>
+    <div class="results-foot">
+      <button class="btn btn-primary" onclick="APP.generateAndGoToPlan()">🔥 Build My 7-Day Plan</button>
+      <button class="btn btn-outline" onclick="APP.navigate('screen-home')" style="margin-top:10px;">← Back to Home</button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     CHECK-IN
+════════════════════════════════ -->
+<div id="screen-checkin" class="screen has-nav">
+  <div class="screen-header">
+    <button class="back-btn" onclick="APP.navigate('screen-home')">←</button>
+    <span class="screen-title">Daily Check-in</span>
+  </div>
+  <div class="screen-body">
+    <div class="ci-body">
+      <div class="ci-intro">Quick gut check. No math. Just honest sliders.<br><span style="color:var(--text3);font-size:12px;">Where are you at today?</span></div>
+
+      <div class="slider-grp">
+        <div class="slider-lbl"><span class="slider-name" style="color:var(--drive);">DRIVE</span><span class="slider-val" style="color:var(--drive);" id="ci-dv">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="ci-d" oninput="APP.sliderUpdate('d',this.value)">
+        <div class="slider-hints"><span>Couch mode 🛋️</span><span>Full Warren ☕</span></div>
+      </div>
+      <div class="slider-grp">
+        <div class="slider-lbl"><span class="slider-name" style="color:var(--ability);">ABILITY</span><span class="slider-val" style="color:var(--ability);" id="ci-av">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="ci-a" oninput="APP.sliderUpdate('a',this.value)">
+        <div class="slider-hints"><span>Dunning-Kruger 😬</span><span>Science Boy 🧪</span></div>
+      </div>
+      <div class="slider-grp">
+        <div class="slider-lbl"><span class="slider-name" style="color:var(--humility);">HUMILITY</span><span class="slider-val" style="color:var(--humility);" id="ci-hv">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="ci-h" oninput="APP.sliderUpdate('h',this.value)">
+        <div class="slider-hints"><span>Main character 🎭</span><span>Not Elite 👕</span></div>
+      </div>
+
+      <div class="ci-note-lbl">One sentence: what's shaping today?</div>
+      <textarea id="ci-note" placeholder="e.g., Grabbed an empty shovel at work today…"></textarea>
+      <button class="btn btn-primary" onclick="APP.saveCheckin()" style="margin-top:14px;">💾 Save Check-in</button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PLAN
+════════════════════════════════ -->
+<div id="screen-plan" class="screen has-nav">
+  <div class="screen-header">
+    <button class="back-btn" onclick="APP.navigate('screen-home')">←</button>
+    <span class="screen-title">7-Day Plan</span>
+  </div>
+  <div class="screen-body">
+    <div id="plan-content"></div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PROGRESS
+════════════════════════════════ -->
+<div id="screen-progress" class="screen has-nav">
+  <div class="screen-header">
+    <button class="back-btn" onclick="APP.navigate('screen-home')">←</button>
+    <span class="screen-title">Progress History</span>
+  </div>
+  <div class="screen-body">
+    <div class="charts-wrap" id="charts-wrap"></div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     JOURNAL
+════════════════════════════════ -->
+<div id="screen-journal" class="screen has-nav">
+  <div class="screen-header">
+    <button class="back-btn" onclick="APP.navigate('screen-home')">←</button>
+    <span class="screen-title">Journal</span>
+  </div>
+  <div class="screen-body">
+    <div class="journal-wrap" id="journal-wrap"></div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     MOMENTS
+════════════════════════════════ -->
+<div id="screen-moments" class="screen has-nav">
+  <div class="screen-header">
+    <button class="back-btn" onclick="APP.navigate('screen-home')">←</button>
+    <span class="screen-title">Book Moments</span>
+  </div>
+  <div class="screen-body">
+    <div class="moments-wrap" id="moments-wrap"></div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SETTINGS
+════════════════════════════════ -->
+<div id="screen-settings" class="screen has-nav">
+  <div class="screen-header">
+    <button class="back-btn" onclick="APP.navigate('screen-home')">←</button>
+    <span class="screen-title">Settings</span>
+  </div>
+  <div class="screen-body">
+    <div class="settings-wrap">
+      <div class="settings-section-lbl">Data</div>
+      <div class="settings-row" onclick="APP.exportData()">
+        <div><div class="sr-text">Export Data</div><div class="sr-sub">Download scores & journal as JSON</div></div>
+        <div class="sr-arrow">↓</div>
+      </div>
+      <div class="settings-row" onclick="APP.confirmReset()">
+        <div><div class="sr-text" style="color:var(--red);">Reset All Data</div><div class="sr-sub">Wipe everything. No undo.</div></div>
+        <div class="sr-arrow" style="color:var(--red);">✕</div>
+      </div>
+      <div class="settings-section-lbl" style="margin-top:16px;">About</div>
+      <div class="card about-card">
+        <strong style="color:var(--yellow);font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;">IRREDUCIBLE</strong><br>
+        Companion app for <em>The Irreducible Complexity for Success</em><br>
+        by Danny Cancino<br><br>
+        Data stored locally on your device. No account. No internet required after first load.<br><br>
+        <span style="color:var(--text3);">Version 1.0 · Built with 🔥 and probably too much hot sauce</span>
+      </div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     BOTTOM NAV
+════════════════════════════════ -->
+<nav id="bottom-nav">
+  <button class="nav-item" id="nav-home"       onclick="APP.navigate('screen-home')"><span class="nav-icon">🏠</span><span>Home</span></button>
+  <button class="nav-item" id="nav-assessment" onclick="APP.startAssessment()"><span class="nav-icon">📋</span><span>Assess</span></button>
+  <button class="nav-item" id="nav-checkin"    onclick="APP.navigate('screen-checkin')"><span class="nav-icon">⚡</span><span>Check-in</span></button>
+  <button class="nav-item" id="nav-moments"    onclick="APP.navigate('screen-moments')"><span class="nav-icon">💬</span><span>Moments</span></button>
+  <button class="nav-item" id="nav-settings"   onclick="APP.navigate('screen-settings')"><span class="nav-icon">⚙️</span><span>Settings</span></button>
+</nav>
+
+<!-- Toast & Modal -->
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modal-overlay" onclick="APP.closeModalBg(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="m-title"></div>
+    <div class="modal-body" id="m-body"></div>
+    <div id="m-actions"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   IRREDUCIBLE — App Engine
+   Companion to "The Irreducible Complexity for Success"
+   by Danny Cancino
+═══════════════════════════════════════════════════════ */
+const APP = {
+
+  // ── Storage ──────────────────────────────────────────
+  KEY: 'irreducible_v1',
+  data: { scores:[], answers:{}, currentQ:0, plan:null, checkins:[], journal:{}, latestResult:null },
+
+  load() {
+    try { const s=localStorage.getItem(this.KEY); if(s) Object.assign(this.data, JSON.parse(s)); } catch(e){}
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch(e){}
+  },
+
+  // ── Questions ─────────────────────────────────────────
+  questions: [
+    // DRIVE 0-9
+    {trait:'drive', text:"I notice tasks that need doing without being told — I see the empty shovel and I grab it."},
+    {trait:'drive', text:"I regularly reconnect with my 'why' — like the third bricklayer who knows he's building a cathedral, not just laying bricks."},
+    {trait:'drive', text:"When things get boring or hard, I still push through."},
+    {trait:'drive', text:"I'd rather beat the dead horse in practice than give up early."},
+    {trait:'drive', text:"Distractions rarely derail my goals for long."},
+    {trait:'drive', text:"I wake up most days with a sense of purpose, not just obligation."},
+    {trait:'drive', text:"I set goals and actively work toward them — I don't just wait for things to happen."},
+    {trait:'drive', text:"My motivation comes from the inside. I don't need someone to spark it for me."},
+    {trait:'drive', text:"I invest my talents to keep growing — I don't rest on past wins."},
+    {trait:'drive', text:"Even when work is slow or unglamorous, I stay engaged and look for ways to contribute."},
+    // ABILITY 10-19
+    {trait:'ability', text:"I'm willing to practice skills I'm naturally bad at — even if I look dumb doing it."},
+    {trait:'ability', text:"I genuinely believe I can get noticeably better with consistent effort."},
+    {trait:'ability', text:"When I fail, I analyze what went wrong instead of just feeling bad and moving on."},
+    {trait:'ability', text:"I seek out learning resources — books, podcasts, YouTube, mentors — even when I have to start from scratch."},
+    {trait:'ability', text:"I push past today's limits instead of letting them define what I'll ever be."},
+    {trait:'ability', text:"I actively look for mentors or people ahead of me in areas I want to grow."},
+    {trait:'ability', text:"I'm comfortable being the beginner in the room and asking questions others might find basic."},
+    {trait:'ability', text:"I use downtime, commutes, or slow moments as chances to learn something new."},
+    {trait:'ability', text:"I know what I'm genuinely good at AND what I need to work on — and I'm honest about both."},
+    {trait:'ability', text:"I stay in a beginner's mindset. I don't let 'I already know this' shut down my learning."},
+    // HUMILITY 20-29
+    {trait:'humility', text:"I actively want honest feedback about how I'm doing — even the stuff that stings."},
+    {trait:'humility', text:"My first reaction to criticism is usually 'thank you' rather than defense or excuses."},
+    {trait:'humility', text:"I'm genuinely comfortable saying 'I was wrong' or 'I don't know.'"},
+    {trait:'humility', text:"I celebrate team wins more than making sure people know my personal contribution."},
+    {trait:'humility', text:"I own my mistakes fully — no finger-pointing, no excuse-making."},
+    {trait:'humility', text:"When things go right I say 'we.' When things go wrong I say 'me.'"},
+    {trait:'humility', text:"I'm okay with people talking about me when I'm not in the room — as long as what they say is true."},
+    {trait:'humility', text:"I let people teach me even when I think I already know the material."},
+    {trait:'humility', text:"I don't feel the need to insert my personal highlight reel into every conversation."},
+    {trait:'humility', text:"When someone gives me hard feedback, I let it marinate before pushing back."},
+  ],
+
+  likerts: [
+    {v:1, label:"Never — not even close"},
+    {v:2, label:"Rarely — if I'm being real"},
+    {v:3, label:"Sometimes — I'm working on it"},
+    {v:4, label:"Usually — most of the time"},
+    {v:5, label:"Always — this is me, no doubt"},
+  ],
+
+  // ── Boot ─────────────────────────────────────────────
+  init() {
+    this.load();
+    document.getElementById('bottom-nav').classList.add('visible');
+    this.navigate('screen-home');
+    this.renderHome();
+    this.renderJournal();
+    this.renderMoments();
+  },
+
+  goHome() {
+    this.load();
+    document.getElementById('bottom-nav').classList.add('visible');
+    this.navigate('screen-home');
+    this.renderHome();
+    this.renderJournal();
+    this.renderMoments();
+  },
+
+  // ── Navigation ────────────────────────────────────────
+  navigate(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+
+    const navMap = {
+      'screen-home':'nav-home','screen-assessment':'nav-assessment',
+      'screen-checkin':'nav-checkin','screen-moments':'nav-moments','screen-settings':'nav-settings'
+    };
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (navMap[id]) document.getElementById(navMap[id]).classList.add('active');
+
+    // Screen-specific init
+    if (id === 'screen-home')     this.renderHome();
+    if (id === 'screen-plan')     this.renderPlan();
+    if (id === 'screen-progress') this.renderProgress();
+    if (id === 'screen-moments')  this.renderMoments();
+    if (id === 'screen-journal')  this.renderJournal();
+  },
+
+  // ── Home ─────────────────────────────────────────────
+  renderHome() {
+    const hr = new Date().getHours();
+    document.getElementById('home-greeting').textContent =
+      hr < 12 ? 'Good morning —' : hr < 17 ? 'Hey there —' : 'Hey —';
+
+    const s = this.data.latestResult;
+    if (s) {
+      document.getElementById('home-overall').textContent = Math.round(s.overall);
+      document.getElementById('home-chip').textContent = this.scoreLabel(s.overall);
+      document.getElementById('bn-drive').textContent = Math.round(s.drive);
+      document.getElementById('bn-ability').textContent = Math.round(s.ability);
+      document.getElementById('bn-humility').textContent = Math.round(s.humility);
+      setTimeout(() => {
+        document.getElementById('bf-drive').style.width = s.drive + '%';
+        document.getElementById('bf-ability').style.width = s.ability + '%';
+        document.getElementById('bf-humility').style.width = s.humility + '%';
+      }, 80);
+      this.drawFireTriangle(s.drive, s.ability, s.humility);
+    } else {
+      document.getElementById('home-overall').textContent = '--';
+      document.getElementById('home-chip').textContent = 'Take Assessment First';
+      ['drive','ability','humility'].forEach(t => {
+        document.getElementById('bn-'+t).textContent = '--';
+        document.getElementById('bf-'+t).style.width = '0%';
+      });
+      this.drawFireTriangle(0,0,0);
+    }
+  },
+
+  drawFireTriangle(drive, ability, humility) {
+    const wrap = document.getElementById('fire-wrap');
+    if (!wrap) return;
+    const has = drive>0||ability>0||humility>0;
+    const sw = v => has ? 3 + (v/100)*9 : 3;
+    const op = v => has ? 0.25 + (v/100)*0.75 : 0.2;
+    const dc = '#E8763A', ac = '#4A9EFF', hc = '#2ECC71';
+    const flameSize = has ? Math.round(24 + ((drive+ability+humility)/300)*20) : 24;
+    const flameOp = has ? (0.4 + ((drive+ability+humility)/300)*0.6).toFixed(2) : '0.3';
+    wrap.innerHTML = `
+      <svg viewBox="0 0 210 190" style="width:100%;height:100%;overflow:visible;">
+        <!-- Background triangle fill -->
+        <polygon points="105,14 196,162 14,162"
+          fill="rgba(245,197,24,${has ? 0.03 + ((drive+ability+humility)/300)*0.05 : 0.02})"
+          stroke="none" style="transition:all 1s ease;"/>
+        <!-- Left side: Drive -->
+        <line x1="105" y1="14" x2="14" y2="162"
+          stroke="${dc}" stroke-width="${sw(drive).toFixed(1)}" stroke-linecap="round"
+          opacity="${op(drive).toFixed(2)}" style="transition:all 1s cubic-bezier(.16,1,.3,1);"/>
+        <!-- Right side: Ability -->
+        <line x1="105" y1="14" x2="196" y2="162"
+          stroke="${ac}" stroke-width="${sw(ability).toFixed(1)}" stroke-linecap="round"
+          opacity="${op(ability).toFixed(2)}" style="transition:all 1s cubic-bezier(.16,1,.3,1);"/>
+        <!-- Bottom side: Humility -->
+        <line x1="14" y1="162" x2="196" y2="162"
+          stroke="${hc}" stroke-width="${sw(humility).toFixed(1)}" stroke-linecap="round"
+          opacity="${op(humility).toFixed(2)}" style="transition:all 1s cubic-bezier(.16,1,.3,1);"/>
+        <!-- Corner dots -->
+        <circle cx="105" cy="14" r="5" fill="#F5C518" opacity="${has?1:0.3}"/>
+        <circle cx="14" cy="162" r="5" fill="${dc}" opacity="${op(drive).toFixed(2)}"/>
+        <circle cx="196" cy="162" r="5" fill="${ac}" opacity="${op(ability).toFixed(2)}"/>
+        <!-- Flame center -->
+        <text x="105" y="108" font-size="${flameSize}" text-anchor="middle"
+          dominant-baseline="middle" opacity="${flameOp}" style="transition:all 1s ease;">🔥</text>
+        <!-- Labels -->
+        <text x="46" y="98" font-family="Bebas Neue,sans-serif" font-size="11"
+          fill="${dc}" text-anchor="middle" opacity="${op(drive).toFixed(2)}"
+          transform="rotate(-60,46,98)">DRIVE</text>
+        <text x="164" y="98" font-family="Bebas Neue,sans-serif" font-size="11"
+          fill="${ac}" text-anchor="middle" opacity="${op(ability).toFixed(2)}"
+          transform="rotate(60,164,98)">ABILITY</text>
+        <text x="105" y="177" font-family="Bebas Neue,sans-serif" font-size="11"
+          fill="${hc}" text-anchor="middle" opacity="${op(humility).toFixed(2)}">HUMILITY</text>
+      </svg>`;
+  },
+
+  // ── Assessment ───────────────────────────────────────
+  startAssessment() {
+    this.data.answers = {};
+    this.data.currentQ = 0;
+    this.save();
+    this.navigate('screen-assessment');
+    this.renderQ();
+  },
+
+  renderQ() {
+    const q = this.questions[this.data.currentQ];
+    const total = this.questions.length;
+    const cur = this.data.currentQ;
+    const secNums = {drive:'1 of 3', ability:'2 of 3', humility:'3 of 3'};
+    const secCols = {drive:'var(--drive)', ability:'var(--ability)', humility:'var(--humility)'};
+    const secNames = {drive:'DRIVE', ability:'ABILITY', humility:'HUMILITY'};
+
+    document.getElementById('sect-lbl').textContent = 'Section '+secNums[q.trait];
+    const sn = document.getElementById('sect-name');
+    sn.textContent = secNames[q.trait];
+    sn.style.color = secCols[q.trait];
+    document.getElementById('q-num').textContent = `Question ${cur+1} of ${total}`;
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('a-prog').style.width = (cur/total*100)+'%';
+
+    const sel = this.data.answers[cur];
+    document.getElementById('likert').innerHTML = this.likerts.map(l =>
+      `<button class="lo ${sel===l.v?'sel':''}" onclick="APP.pick(${l.v})">
+        <div class="lo-dot"></div><span>${l.label}</span>
+      </button>`
+    ).join('');
+
+    const nb = document.getElementById('next-btn');
+    nb.disabled = !sel;
+    nb.textContent = cur === total-1 ? 'See Results 🔥' : 'Next →';
+  },
+
+  pick(val) {
+    this.data.answers[this.data.currentQ] = val;
+    this.save();
+    document.querySelectorAll('.lo').forEach((el,i) => {
+      el.classList.toggle('sel', this.likerts[i].v === val);
+    });
+    document.getElementById('next-btn').disabled = false;
+    setTimeout(() => this.nextQuestion(), 380);
+  },
+
+  nextQuestion() {
+    if (!this.data.answers[this.data.currentQ]) return;
+    if (this.data.currentQ < this.questions.length-1) {
+      this.data.currentQ++;
+      this.renderQ();
+    } else {
+      this.finishAssessment();
+    }
+  },
+
+  finishAssessment() {
+    const a = this.data.answers;
+    let ds=0,as=0,hs=0;
+    for(let i=0;i<10;i++) ds+=(a[i]||3);
+    for(let i=10;i<20;i++) as+=(a[i]||3);
+    for(let i=20;i<30;i++) hs+=(a[i]||3);
+    const drive=Math.round(ds/50*100), ability=Math.round(as/50*100), humility=Math.round(hs/50*100);
+    const overall=Math.round((drive+ability+humility)/3);
+    const archetype=this.getArchetype(drive,ability,humility);
+    const entry={date:new Date().toISOString(), drive, ability, humility, overall, archetype:archetype.name};
+    this.data.scores.push(entry);
+    this.data.latestResult={drive,ability,humility,overall,archetype};
+    this.buildPlan(drive,ability,humility);
+    this.save();
+    this.renderResults();
+    this.navigate('screen-results');
+  },
+
+  // ── Results ───────────────────────────────────────────
+  renderResults() {
+    const r = this.data.latestResult;
+    if (!r) return;
+    document.getElementById('r-overall').textContent = r.overall;
+    document.getElementById('r-chip').textContent = this.scoreLabel(r.overall);
+    document.getElementById('arch-name').textContent = r.archetype.name;
+    document.getElementById('arch-desc').textContent = r.archetype.desc;
+
+    const traits=[
+      {key:'drive',   label:'DRIVE',   score:r.drive,   color:'var(--drive)'},
+      {key:'ability', label:'ABILITY', score:r.ability, color:'var(--ability)'},
+      {key:'humility',label:'HUMILITY',score:r.humility,color:'var(--humility)'},
+    ];
+    document.getElementById('trait-cards').innerHTML = traits.map(t=>`
+      <div class="trait-card">
+        <div class="tc-head">
+          <span class="tc-name" style="color:${t.color};">${t.label}</span>
+          <span class="tc-score" style="color:${t.color};">${t.score}</span>
+        </div>
+        <div class="tc-bar"><div style="height:100%;width:${t.score}%;background:${t.color};transition:width 1s cubic-bezier(.16,1,.3,1);"></div></div>
+        <div class="tc-feedback">${this.traitFeedback(t.key,t.score)}</div>
+      </div>`).join('');
+
+    const w = r.drive<=r.ability && r.drive<=r.humility ? 'drive' :
+              r.ability<=r.drive && r.ability<=r.humility ? 'ability' : 'humility';
+    const insights={
+      drive:"The cathedral doesn't build itself, and right now your drive leg is the one to work on. Here's the thing about drive — you can cultivate it. Find your why, write it down, look at it every morning. The third bricklayer changed the whole trajectory by simply knowing what he was building. I'm still working on this one myself.",
+      ability:"You've got heart and humility working in your favor. Lean in on the ability side. The University of YouTube is free. Ask the dumb question. Let someone teach you. Warren the cabbie spent three years drawing London maps at 6am before he earned the right to drive. You've got the same capacity — go get it.",
+      humility:"All the drive and talent in the room won't matter if nobody wants to be in the room with you. Humility is the leg that took me the longest to figure out too. Try this: when someone gives you feedback today, say 'thank you' and walk away. Don't explain. Don't defend. Let it sit. See what happens."
+    };
+    document.getElementById('r-insight').textContent = insights[w];
+  },
+
+  generateAndGoToPlan() {
+    const r=this.data.latestResult;
+    if(r) this.buildPlan(r.drive,r.ability,r.humility);
+    this.navigate('screen-plan');
+  },
+
+  // ── Archetypes ────────────────────────────────────────
+  getArchetype(d,a,h) {
+    if(d>=70&&a>=70&&h>=70) return {name:"Cathedral Builder 🔥",desc:"All three legs firing. Like the third bricklayer who knows exactly what he's building — you're not just doing the work, you're building something that matters. Don't hog it. Share that junk with the rest of us."};
+    if(d>=68&&h>=68&&a<60)  return {name:"The Forrest Gump",desc:"Heart for days, humble as they come, drive that could run across the country. Your ability is the wobble — lean into your team. Sandy makes up for what SpongeBob can't do alone. Keep showing up anyway."};
+    if(d>=68&&a>=68&&h<60)  return {name:"Tony Stark Mode 🦾",desc:"Gifted. Driven. Knows it. The arrogance might be getting in the way of people wanting to help you. Your ability and drive are legit — but the room is rolling its eyes. You need the team more than you think. Iron Man needed the Avengers eventually."};
+    if(a>=68&&h>=68&&d<60)  return {name:"Jim Halpert 😏",desc:"You've got the goods — humble, capable, low-key solid. You're just waiting for a reason to go. Find your Athlead. Find your why. Once Jim found his purpose he became unstoppable. You're one decision away from the same."};
+    if(d>=70&&a<55&&h<55)   return {name:"Michael Scott Energy 🏆",desc:"Full gas, questionable navigation. Nobody's doubting the effort. But some self-awareness and a willingness to learn from the people around you would go a long way. Also: buy fewer mugs declaring your own greatness."};
+    if(h>=70&&d<55&&a<55)   return {name:"Winnie the Pooh Vibes 🍯",desc:"Humble. Endearing. Not going anywhere fast — and you seem okay with that. People love you. They just also sometimes need you to pick up a shovel. Your humility is gold. Now pair it with something to actually do."};
+    if(a>=70&&d<55&&h<55)   return {name:"Ferris Bueller Mode 😎",desc:"You've got the talent. You just keep using it to make life easier instead of better. And the arrogance will close more doors than your ability can open. Hard work beats talent when talent doesn't work hard."};
+    const avg=(d+a+h)/3;
+    if(avg<45) return {name:"Just Getting Warmed Up 🌱",desc:"Starting honest is how this works. Danny wrote this book because he was still figuring it out too. Knowing where you are is already half the battle. The cathedral doesn't build itself on day one. Let's go."};
+    return {name:"Solid Sixth Man 🏀",desc:"Not the star, but reliable, growing, and ready when the moment comes. Steve Kerr hit that three in 1997. The world needs solid sixth men. Keep working all three legs."};
+  },
+
+  scoreLabel(s) {
+    if(s>=90) return "Cathedral Builder 🔥";
+    if(s>=80) return "Solid Sixth Man 💪";
+    if(s>=70) return "Warren Energy ☕";
+    if(s>=60) return "Still in the Game";
+    if(s>=50) return "One Leg Wobbling";
+    return "Fire's Going Out 🌫️";
+  },
+
+  traitFeedback(trait,score) {
+    if(trait==='drive') {
+      if(score>=80) return "Your drive leg is solid. You see the empty shovel and you grab it — no permission needed. That's Warren the cabbie energy: three years of 6am maps and night scooter rides through London just to earn the right to drive. Keep feeding that motor.";
+      if(score>=60) return "Your drive runs a little hot and cold. Some days you're the third bricklayer who sees the cathedral. Other days you're wondering when the shift ends. Find your why and write it somewhere you'll see it every morning.";
+      return "Drive is your wobbliest side of the triangle right now — and that's okay, it's why the fire isn't burning hot. Good news: drive isn't something you either have or don't — you cultivate it. Start small. Grab one empty shovel this week. Then another. Momentum builds.";
+    }
+    if(trait==='ability') {
+      if(score>=80) return "You're in genuine learning mode and it shows. You've got a Warren-like commitment to getting better — not because someone told you to, but because you're just wired that way. Keep asking the questions that make people laugh. That's how knowledge compounds.";
+      if(score>=60) return "You believe you can grow, but you're playing it a little safe — practicing what you're already good at instead of leaning into your weaknesses. Don't let 'I already know this' kill your growth. Ask the dumb question. Let people teach you.";
+      return "Ability is the leg you can build fastest. The University of YouTube is free. Find a mentor. Embrace being the beginner in the room. Nick Vujicic has no arms or legs and still found a way. You've got arms. Use them.";
+    }
+    if(score>=80) return "Your humility leg is doing the work. You're not making every room about you. You can hear hard feedback without lawyering up. That's the Bryce Harper 'Not Elite' energy — you took the feedback, put on the shirt, and went to work.";
+    if(score>=60) return "You've got some humility — you can receive feedback and don't always make it about you. But there are probably moments where you catch yourself defending instead of listening. Let criticism marinate a little before pushing back.";
+    return "Humility is the hardest of the three. Without some baseline you can't even see that you need it. But you took this assessment — that's your first humble act. Something in you was willing to look in the mirror. Build from there.";
+  },
+
+  // ── Plan ──────────────────────────────────────────────
+  planTemplates: {
+    drive:[
+      {label:"Find Your Cathedral", task:"Write your personal 'why' in two sentences. Crumpled paper is fine. Just put it somewhere you'll see it tomorrow morning."},
+      {label:"Grab an Empty Shovel", task:"Do one task today that no one assigned you. Notice it, grab it, do it. Report back to nobody."},
+      {label:"No Couch Allowed", task:"Identify one hour you usually spend scrolling. Replace it with something purposeful. Anything."},
+      {label:"Warren Day", task:"Spend 30 minutes learning something about your craft — a podcast, a video, a chapter. Drive like Warren drove: because it matters to you."},
+      {label:"Say Your Why Out Loud", task:"Tell one person what you're working toward and why. Saying it out loud makes it more real. Even if you feel dumb doing it."},
+      {label:"Beat the Dead Horse", task:"Practice one thing you've been 'good enough' at for too long. Push past good enough. The driven don't rest on laurels."},
+      {label:"Write the Finish Line", task:"Set one concrete goal for next month. Write down what 'done' looks like. The third bricklayer knew what he was building before he laid a single brick."}
+    ],
+    ability:[
+      {label:"U of Y (YouTube University)", task:"Watch one specific video on a skill you've been avoiding. Not for entertainment. For growth. Take one note."},
+      {label:"Ask the Dumb Question", task:"Ask the question you've been holding back because it sounds basic. In the fire service, an unasked question can get you killed. In life, it just keeps you stuck."},
+      {label:"Find Your Warren", task:"Identify one person ahead of you in the area you want to grow. Reach out. Ask to pick their brain or shadow them."},
+      {label:"Beginner Day", task:"Let someone teach you something today — even something you think you already know. Don't say 'I know.' Just listen. Hear a new angle."},
+      {label:"Embrace the Fail", task:"Do one thing you're likely to do poorly. On purpose. Badly is okay. You're not practicing what you're good at — that's just maintenance."},
+      {label:"Turn Your Car Into a Classroom", task:"Listen to a podcast or audiobook during every drive today. Your car is now an educational institution. Congratulations, dean."},
+      {label:"Shore Up a Weakness", task:"Pick one specific weak point you've been tolerating. Spend 20 minutes actively improving it. Competence → Confidence → Momentum."}
+    ],
+    humility:[
+      {label:"Just Say Thank You", task:"When someone gives you feedback today — any feedback — say only 'thank you.' Don't explain. Don't defend. Thank them and walk away."},
+      {label:"We/Me Day", task:"All day: use 'we' for every win and 'me' for every mistake. Track how many times you catch yourself doing it wrong."},
+      {label:"Let the Teacher Teach", task:"Let someone teach you something you think you already know. Don't pipe up with 'I already know this.' Just listen. Something new might surprise you."},
+      {label:"Sit With the Criticism", task:"Recall one piece of hard feedback you deflected recently. Sit with it ten minutes. Ask: was any of it true? What would change if you owned it?"},
+      {label:"Build the Team Up", task:"Praise one person on your team publicly and specifically today. Make it about what they did, not what it means for you."},
+      {label:"Ask for the Hard Truth", task:"Find someone you trust and ask: 'What's one thing I could actually work on?' Then just listen. No defending. Write it down."},
+      {label:"Not Elite Day", task:"Put on your metaphorical 'Not Elite' t-shirt. Pick one area you know you can improve. Write three concrete next steps. Then get to work like Bryce Harper."}
+    ]
+  },
+
+  buildPlan(d,a,h) {
+    const w = d<=a&&d<=h ? 'drive' : a<=d&&a<=h ? 'ability' : 'humility';
+    const names={drive:'Drive',ability:'Ability',humility:'Humility'};
+    this.data.plan={
+      weekOf:new Date().toISOString(), focus:w, focusName:names[w],
+      days:this.planTemplates[w].map((t,i)=>({...t,day:i+1,completed:false}))
+    };
+    this.save();
+  },
+
+  renderPlan() {
+    const plan=this.data.plan;
+    const c=document.getElementById('plan-content');
+    if (!plan) {
+      c.innerHTML=`<div class="empty-state"><div class="empty-icon">🪑</div><div class="empty-title">No plan yet</div><div class="empty-body">Complete an assessment first. Your 7-day action plan will target your weakest leg.</div><button class="btn btn-primary" onclick="APP.startAssessment()" style="max-width:240px;margin:0 auto;">Take Assessment</button></div>`;
+      return;
+    }
+    const cols={drive:'var(--drive)',ability:'var(--ability)',humility:'var(--humility)'};
+    c.innerHTML=`
+      <div class="plan-hero">
+        <div class="plan-focus-lbl">7-Day Focus · Your Weakest Leg</div>
+        <div class="plan-title" style="color:${cols[plan.focus]};">${plan.focusName.toUpperCase()}</div>
+        <div class="plan-sub">Small daily moves. The cathedral doesn't build itself on day one. Check one off each day.</div>
+      </div>
+      ${plan.days.map((d,i)=>`
+        <div class="day-card ${d.completed?'done':''}" onclick="APP.toggleDay(${i})">
+          <div class="day-head">
+            <div class="day-num">${d.completed?'✓':d.day}</div>
+            <div class="day-label">Day ${d.day}: ${d.label}</div>
+            ${d.completed?'<div class="day-check">✓</div>':''}
+          </div>
+          <div class="day-task">${d.task}</div>
+        </div>`).join('')}
+      <div style="padding:18px;">
+        <button class="btn btn-ghost" onclick="APP.regenPlan()">🔄 Regenerate Plan</button>
+      </div>`;
+  },
+
+  toggleDay(i) {
+    if(!this.data.plan) return;
+    this.data.plan.days[i].completed = !this.data.plan.days[i].completed;
+    this.save();
+    this.renderPlan();
+    const done=this.data.plan.days.filter(d=>d.completed).length;
+    this.showToast(done===7 ? "🔥 All 7 days done. Cathedral Builder energy." : this.data.plan.days[i].completed ? "✅ Day checked off" : "Unchecked");
+  },
+
+  regenPlan() {
+    const r=this.data.latestResult;
+    if(r) { this.buildPlan(r.drive,r.ability,r.humility); this.renderPlan(); }
+  },
+
+  // ── Progress ──────────────────────────────────────────
+  _charts: [],
+  renderProgress() {
+    this._charts.forEach(c=>{ try{c.destroy();}catch(e){} });
+    this._charts=[];
+    const sc=this.data.scores, ci=this.data.checkins;
+    const w=document.getElementById('charts-wrap');
+    if(sc.length===0&&ci.length===0) {
+      w.innerHTML=`<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">No data yet</div><div class="empty-body">Take an assessment or log a daily check-in to start seeing your progress here.</div></div>`;
+      return;
+    }
+    w.innerHTML='';
+    const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A8FA6',font:{family:'Nunito',size:11}}}},scales:{x:{ticks:{color:'#3D5570',maxTicksLimit:7,font:{size:10}},grid:{color:'#1E3050'}},y:{ticks:{color:'#3D5570',font:{size:10}},grid:{color:'#1E3050'},min:0,max:100}}};
+
+    if(sc.length>0) {
+      const labels=sc.map(s=>{const d=new Date(s.date);return `${d.getMonth()+1}/${d.getDate()}`;});
+      // Overall chart
+      const c1=document.createElement('canvas'); c1.id='ch1'; c1.height=160;
+      const b1=document.createElement('div'); b1.className='chart-card';
+      b1.innerHTML='<div class="chart-title">Overall Score</div>'; b1.appendChild(c1);
+      w.appendChild(b1);
+      this._charts.push(new Chart(c1,{type:'line',data:{labels,datasets:[{label:'Overall',data:sc.map(s=>s.overall),borderColor:'#F5C518',backgroundColor:'rgba(245,197,24,.08)',tension:.4,fill:true,pointBackgroundColor:'#F5C518',pointRadius:5}]},options:opts}));
+      // Traits chart
+      const c2=document.createElement('canvas'); c2.id='ch2'; c2.height=160;
+      const b2=document.createElement('div'); b2.className='chart-card';
+      b2.innerHTML='<div class="chart-title">Three Legs Over Time</div>'; b2.appendChild(c2);
+      w.appendChild(b2);
+      this._charts.push(new Chart(c2,{type:'line',data:{labels,datasets:[
+        {label:'Drive',   data:sc.map(s=>s.drive),   borderColor:'#E8763A',backgroundColor:'rgba(232,118,58,.05)',tension:.4,pointBackgroundColor:'#E8763A',pointRadius:4},
+        {label:'Ability', data:sc.map(s=>s.ability), borderColor:'#4A9EFF',backgroundColor:'rgba(74,158,255,.05)',tension:.4,pointBackgroundColor:'#4A9EFF',pointRadius:4},
+        {label:'Humility',data:sc.map(s=>s.humility),borderColor:'#2ECC71',backgroundColor:'rgba(46,204,113,.05)',tension:.4,pointBackgroundColor:'#2ECC71',pointRadius:4},
+      ]},options:opts}));
+    }
+
+    if(ci.length>0) {
+      const recent=ci.slice(-14);
+      const ciLabels=recent.map(c=>{const d=new Date(c.date);return`${d.getMonth()+1}/${d.getDate()}`;});
+      const c3=document.createElement('canvas'); c3.id='ch3'; c3.height=160;
+      const b3=document.createElement('div'); b3.className='chart-card';
+      b3.innerHTML='<div class="chart-title">Daily Check-ins</div>'; b3.appendChild(c3);
+      w.appendChild(b3);
+      this._charts.push(new Chart(c3,{type:'bar',data:{labels:ciLabels,datasets:[
+        {label:'Drive',   data:recent.map(c=>c.drive*10),   backgroundColor:'rgba(232,118,58,.7)',borderRadius:4},
+        {label:'Ability', data:recent.map(c=>c.ability*10), backgroundColor:'rgba(74,158,255,.7)',borderRadius:4},
+        {label:'Humility',data:recent.map(c=>c.humility*10),backgroundColor:'rgba(46,204,113,.7)',borderRadius:4},
+      ]},options:opts}));
+    }
+  },
+
+  // ── Check-in ─────────────────────────────────────────
+  sliderUpdate(id, val) {
+    const colors={d:'var(--drive)',a:'var(--ability)',h:'var(--humility)'};
+    const full={d:'drive',a:'ability',h:'humility'};
+    document.getElementById('ci-'+id+'v').textContent = val;
+    const input=document.getElementById('ci-'+id);
+    const pct=((val-1)/9*100).toFixed(1);
+    const col={d:'#E8763A',a:'#4A9EFF',h:'#2ECC71'}[id];
+    input.style.background=`linear-gradient(to right,${col} 0%,${col} ${pct}%,#1E3050 ${pct}%,#1E3050 100%)`;
+  },
+
+  saveCheckin() {
+    const d=parseInt(document.getElementById('ci-d').value);
+    const a=parseInt(document.getElementById('ci-a').value);
+    const h=parseInt(document.getElementById('ci-h').value);
+    const note=document.getElementById('ci-note').value;
+    this.data.checkins.push({date:new Date().toISOString(),drive:d,ability:a,humility:h,note});
+    this.save();
+    ['d','a','h'].forEach(t=>{ document.getElementById('ci-'+t).value=5; this.sliderUpdate(t,5); });
+    document.getElementById('ci-note').value='';
+    this.showToast("✅ Check-in saved. Keep it up.");
+    setTimeout(()=>this.navigate('screen-home'),850);
+  },
+
+  // ── Journal ───────────────────────────────────────────
+  journalPrompts:[
+    {id:'j1',trait:'drive',color:'#E8763A',label:'Drive',text:"What are you actually building right now? Not the task — the cathedral. Write your 'why' in two sentences."},
+    {id:'j2',trait:'drive',color:'#E8763A',label:'Drive',text:"Where's the empty shovel in your life right now that you've been ignoring? What would it look like to grab it?"},
+    {id:'j3',trait:'drive',color:'#E8763A',label:'Drive',text:"Write a 2-sentence personal mission statement. It doesn't have to be good. Just write something."},
+    {id:'j4',trait:'ability',color:'#4A9EFF',label:'Ability',text:"What's one skill you've been avoiding learning because you'd have to be bad at it first?"},
+    {id:'j5',trait:'ability',color:'#4A9EFF',label:'Ability',text:"Who is your Warren the London cabbie? Who has a skill you admire that took years of unglamorous work to earn?"},
+    {id:'j6',trait:'ability',color:'#4A9EFF',label:'Ability',text:"What's a recent failure you haven't fully analyzed yet? What actually went wrong?"},
+    {id:'j7',trait:'humility',color:'#2ECC71',label:'Humility',text:"Think of the last time someone gave you feedback that stung. Was any of it true? What happened to it?"},
+    {id:'j8',trait:'humility',color:'#2ECC71',label:'Humility',text:"Who in your life do you roll your eyes at when they're working hard and driven? What does that reaction say about you?"},
+    {id:'j9',trait:'humility',color:'#2ECC71',label:'Humility',text:"If your game were speaking loudly enough on its own, what would it be saying right now?"},
+    {id:'j10',trait:'all',color:'#F5C518',label:'All Three',text:"Which of your three legs is wobbliest right now — Drive, Ability, or Humility? What's one honest reason it's weak?"},
+  ],
+
+  renderJournal() {
+    const w=document.getElementById('journal-wrap');
+    if(!w) return;
+    w.innerHTML=`
+      <div class="journal-header">"Don't read to remember; read to realize." — Oswald Chambers<br><span style="color:var(--text3);font-size:12px;">Tap a prompt to open it. Your entries save automatically.</span></div>
+      ${this.journalPrompts.map(p=>{
+        const saved=this.data.journal[p.id];
+        return `<div class="prompt-card" onclick="APP.toggleJournal('${p.id}')">
+          <div class="prompt-trait" style="color:${p.color};">${p.label}</div>
+          <div class="prompt-text">${p.text}</div>
+          <div class="prompt-hint">${saved?'✓ Entry saved':'Tap to write →'}</div>
+          <textarea class="journal-ta ${saved?'open':''}" id="jt-${p.id}"
+            placeholder="Write honestly. Nobody else sees this."
+            oninput="APP.saveJournal('${p.id}',this.value)"
+            onclick="event.stopPropagation()">${saved?saved.text:''}</textarea>
+        </div>`;
+      }).join('')}`;
+  },
+
+  toggleJournal(id) {
+    const ta=document.getElementById('jt-'+id);
+    if(ta){ta.classList.toggle('open');if(ta.classList.contains('open'))ta.focus();}
+  },
+
+  saveJournal(id,text) {
+    this.data.journal[id]={text,date:new Date().toISOString()};
+    this.save();
+  },
+
+  // ── Book Moments ──────────────────────────────────────
+  moments:[
+    {quote:"The drive to get better. The ability to do so. The humility to know you need to.",src:"Danny Cancino",trait:'all',color:'#F5C518'},
+    {quote:"Be coachable. That's the whole it.",src:"Danny Cancino",trait:'all',color:'#F5C518'},
+    {quote:"The world doesn't happen to the driven. The driven happen to the world.",src:"Danny Cancino — Ch. 1: Drive",trait:'drive',color:'#E8763A'},
+    {quote:"Once you get your 'why' then you get your 'buy.' Sounded better in my head.",src:"Danny Cancino — Ch. 1: Drive",trait:'drive',color:'#E8763A'},
+    {quote:"Maybe next time you see an empty shovel and there's work to be done, you be the one to grab it.",src:"Danny Cancino — Ch. 1: Drive",trait:'drive',color:'#E8763A'},
+    {quote:"Warren had the drive to drive.",src:"Danny Cancino — Ch. 1: Drive",trait:'drive',color:'#E8763A'},
+    {quote:"I never stopped trying to be qualified for the job.",src:"Darwin Smith (cited in Prologue)",trait:'drive',color:'#E8763A'},
+    {quote:"Don't let today's limits define your tomorrow. Press on.",src:"Danny Cancino — Ch. 2: Ability",trait:'ability',color:'#4A9EFF'},
+    {quote:"Knowing is the enemy of learning. Keep yourself in that beginner mindset.",src:"Danny Cancino (paraphrasing Maxwell) — Ch. 2",trait:'ability',color:'#4A9EFF'},
+    {quote:"It's better to ask a stupid question and be laughed at than to die!",src:"Kyle Scherer, Firefighter — Ch. 2",trait:'ability',color:'#4A9EFF'},
+    {quote:"Increasing your competence will increase your confidence. Rinse and repeat.",src:"Danny Cancino — Ch. 2: Ability",trait:'ability',color:'#4A9EFF'},
+    {quote:"If you have to talk about your game, then your game isn't speaking loudly enough.",src:"Danny Cancino — Ch. 3: Humility",trait:'humility',color:'#2ECC71'},
+    {quote:"Let who they are make you a better version of who you are.",src:"Danny Cancino — Ch. 3: Humility",trait:'humility',color:'#2ECC71'},
+    {quote:"Start using 'we' when talking about accomplishments and 'me' when talking about failures.",src:"Danny Cancino — Ch. 3: Humility",trait:'humility',color:'#2ECC71'},
+    {quote:"He donned a t-shirt and got to work on his swing. It said: 'Not Elite.'",src:"Danny Cancino on Bryce Harper — Ch. 3",trait:'humility',color:'#2ECC71'},
+    {quote:"Whoever hates correction is stupid.",src:"Proverbs 12:1 NIV (cited in Ch. 3)",trait:'humility',color:'#2ECC71'},
+    {quote:"True humility is not about thinking less of yourself, but about thinking about yourself less.",src:"C.S. Lewis (cited in Ch. 3)",trait:'humility',color:'#2ECC71'},
+    {quote:"Don't read to remember; read to realize.",src:"Oswald Chambers (cited in Prologue)",trait:'all',color:'#F5C518'},
+  ],
+
+  renderMoments() {
+    const w=document.getElementById('moments-wrap');
+    if(!w) return;
+    const tl={drive:'Drive',ability:'Ability',humility:'Humility',all:'All Three'};
+    w.innerHTML=this.moments.map(m=>`
+      <div class="moment-card" style="border-left-color:${m.color};">
+        <div class="moment-quote">"${m.quote}"</div>
+        <div class="moment-src">— ${m.src}</div>
+        <span class="moment-tag" style="background:${m.color}18;color:${m.color};">${tl[m.trait]}</span>
+      </div>`).join('');
+  },
+
+  // ── Toast ─────────────────────────────────────────────
+  showToast(msg) {
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2600);
+  },
+
+  // ── Modal ─────────────────────────────────────────────
+  showModal(title,body,actions='') {
+    document.getElementById('m-title').textContent=title;
+    document.getElementById('m-body').innerHTML=body;
+    document.getElementById('m-actions').innerHTML=actions;
+    document.getElementById('modal-overlay').classList.add('open');
+  },
+  closeModalBg(e) { if(e.target===document.getElementById('modal-overlay')) this.closeModal(); },
+  closeModal() { document.getElementById('modal-overlay').classList.remove('open'); },
+
+  // ── Export / Reset ────────────────────────────────────
+  exportData() {
+    try {
+      const blob=new Blob([JSON.stringify(this.data,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='irreducible-data.json'; a.click();
+      URL.revokeObjectURL(url);
+      this.showToast("📥 Data exported");
+    } catch(e){ this.showToast("Export not available in this browser"); }
+  },
+
+  confirmReset() {
+    this.showModal(
+      'Reset Everything?',
+      "This wipes all scores, journal, check-ins, and your action plan. No undo. Danny says: only do this if you're starting fresh, not because you didn't like your score.",
+      `<button class="btn btn-danger" onclick="APP.resetAll()" style="margin-bottom:10px;">Yes, Reset Everything</button>
+       <button class="btn btn-outline" onclick="APP.closeModal()">Never mind</button>`
+    );
+  },
+
+  resetAll() {
+    this.data={scores:[],answers:{},currentQ:0,plan:null,checkins:[],journal:{},latestResult:null};
+    this.save(); this.closeModal(); this.renderHome();
+    this.showToast("🔄 Data reset. Fresh start.");
+  },
+};
+
+// ── Slider init ───────────────────────────────────────────
+document.querySelectorAll('input[type=range]').forEach(el => {
+  const pct=((el.value-1)/9*100).toFixed(1);
+  const cols={'ci-d':'#E8763A','ci-a':'#4A9EFF','ci-h':'#2ECC71'};
+  const col=cols[el.id]||'#F5C518';
+  el.style.background=`linear-gradient(to right,${col} 0%,${col} ${pct}%,#1E3050 ${pct}%,#1E3050 100%)`;
+});
 </script>
 </body>
 </html>
